@@ -1,0 +1,53 @@
+name: Sync upstream proxmoxve
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Core tag to sync (empty = latest stable)"
+        required: false
+        default: ""
+      force:
+        description: "Re-sync even if already up to date"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Sync from Home Assistant core
+        id: sync
+        env:
+          TAG: ${{ inputs.tag }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=()
+          [ -n "$TAG" ] && args+=(--tag "$TAG")
+          [ "$FORCE" = "true" ] && args+=(--force)
+          python scripts/sync_upstream.py "${args[@]}"
+
+      - name: Open pull request
+        if: steps.sync.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: sync/core-${{ steps.sync.outputs.tag }}
+          commit-message: "Sync proxmoxve from core ${{ steps.sync.outputs.tag }}"
+          title: "Sync proxmoxve from core ${{ steps.sync.outputs.tag }}"
+          body: |
+            Automatic sync of `homeassistant/components/proxmoxve`
+            from Home Assistant core tag `${{ steps.sync.outputs.tag }}`.
+            Your changes in `patches/` were re-applied on top.
+          delete-branch: true

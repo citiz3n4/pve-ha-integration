@@ -1,0 +1,25 @@
+{
+  "domain": "proxmoxve",
+  "name": "Proxmox VE",
+  "categories": [
+    "computers_network.nas_servers"
+  ],
+  "codeowners": [
+    "@YOUR_GITHUB_USERNAME"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
+  "documentation": "https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO/issues",
+  "loggers": [
+    "proxmoxer"
+  ],
+  "requirements": [
+    "proxmoxer==2.3.0"
+  ],
+  "version": "1.0.0"
+}
