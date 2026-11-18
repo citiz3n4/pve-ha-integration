@@ -122,6 +122,10 @@ def patch_manifest(path: Path, tag: str) -> None:
     manifest = json.loads(path.read_text(encoding="utf-8"))
     manifest["version"] = tag  # mandatory to override a core integration
     manifest.pop("quality_scale", None)
+    # hassfest rejects "pkg==x" for packages core already pins: use ">=" instead
+    manifest["requirements"] = [
+        req.replace("==", ">=") for req in manifest.get("requirements", [])
+    ]
 
     repo = os.environ.get("GITHUB_REPOSITORY")  # "owner/name" inside Actions
     if repo:

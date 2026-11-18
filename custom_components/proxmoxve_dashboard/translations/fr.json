@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tableau de bord Proxmox VE",
+        "description": "Choisissez l'intégration Proxmox VE pour laquelle générer le tableau de bord. Le fichier est écrit dans /config/dashboards/.",
+        "data": {
+          "proxmox_entry": "Intégration Proxmox VE",
+          "title": "Titre du tableau de bord",
+          "filename": "Nom du fichier"
+        },
+        "data_description": {
+          "filename": "Un nom de fichier .yaml sans dossier, par ex. proxmox.yaml"
+        }
+      }
+    },
+    "error": {
+      "invalid_filename": "Utilisez un nom de fichier simple terminé par .yaml, sans dossier."
+    },
+    "abort": {
+      "already_configured": "Un tableau de bord existe déjà pour cette intégration Proxmox VE.",
+      "no_proxmox": "Configurez d'abord l'intégration Proxmox VE."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tableau de bord Proxmox VE",
+        "menu_options": {
+          "items": "Modifier les noms et icônes",
+          "settings": "Réglages du tableau de bord"
+        }
+      },
+      "items": {
+        "title": "Choisir un élément",
+        "data": { "item": "Élément" }
+      },
+      "edit": {
+        "title": "Nom et icône",
+        "description": "Nom par défaut : {default_name}. Icône par défaut : {default_icon}. Laissez un champ vide pour utiliser la valeur par défaut.",
+        "data": { "name": "Nom", "icon": "Icône" }
+      },
+      "settings": {
+        "title": "Réglages du tableau de bord",
+        "data": {
+          "include_storages": "Afficher les disques (stockages)",
+          "include_vms": "Afficher aussi les machines virtuelles",
+          "hours_to_show": "Heures affichées dans les graphiques",
+          "visible_users": "Visible uniquement pour ces ID d'utilisateur (vide = tout le monde)"
+        }
+      }
+    },
+    "abort": {
+      "no_items": "Aucun conteneur, VM ou stockage trouvé pour le moment."
+    }
+  },
+  "services": {
+    "regenerate": {
+      "name": "Régénérer le tableau de bord",
+      "description": "Reconstruit tout de suite le fichier du tableau de bord Proxmox VE."
+    }
+  }
+}

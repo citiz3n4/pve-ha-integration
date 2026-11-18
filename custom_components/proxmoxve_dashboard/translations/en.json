@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Proxmox VE dashboard",
+        "description": "Choose the Proxmox VE integration to build the dashboard for. The file is written to /config/dashboards/.",
+        "data": {
+          "proxmox_entry": "Proxmox VE integration",
+          "title": "Dashboard title",
+          "filename": "File name"
+        },
+        "data_description": {
+          "filename": "A .yaml file name without folders, e.g. proxmox.yaml"
+        }
+      }
+    },
+    "error": {
+      "invalid_filename": "Use a simple file name ending in .yaml, without folders."
+    },
+    "abort": {
+      "already_configured": "A dashboard is already set up for this Proxmox VE integration.",
+      "no_proxmox": "Set up the Proxmox VE integration first."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Proxmox VE dashboard",
+        "menu_options": {
+          "items": "Edit names and icons",
+          "settings": "Dashboard settings"
+        }
+      },
+      "items": {
+        "title": "Choose an item",
+        "data": { "item": "Item" }
+      },
+      "edit": {
+        "title": "Name and icon",
+        "description": "Default name: {default_name}. Default icon: {default_icon}. Leave a field empty to use the default.",
+        "data": { "name": "Name", "icon": "Icon" }
+      },
+      "settings": {
+        "title": "Dashboard settings",
+        "data": {
+          "include_storages": "Show disks (storages)",
+          "include_vms": "Also show virtual machines",
+          "hours_to_show": "Hours shown in the history graphs",
+          "visible_users": "Only show to these user IDs (empty = everyone)"
+        }
+      }
+    },
+    "abort": {
+      "no_items": "No container, VM or storage was found yet."
+    }
+  },
+  "services": {
+    "regenerate": {
+      "name": "Regenerate dashboard",
+      "description": "Rebuild the Proxmox VE dashboard file now."
+    }
+  }
+}
