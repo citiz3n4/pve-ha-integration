@@ -16,10 +16,10 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/citiz3n4/pve-ha-integration/issues",
   "loggers": [
-    "proxmoxer"
+    "aioproxmox"
   ],
   "requirements": [
-    "proxmoxer>=2.3.0"
+    "aioproxmox>=0.1.5"
   ],
-  "version": "1.0.0"
+  "version": "2026.12.0"
 }
