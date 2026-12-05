@@ -25,13 +25,17 @@ from .const import (
     DOMAIN,
     CONF_PROXMOX_ENTRY,
     CONF_TITLE,
+    CONF_URL_PATH,
+    DASHBOARD_ICON,
     DEBOUNCE_SECONDS,
+    DEFAULT_URL_PATH,
     DEFAULT_SETTINGS,
     OPT_OVERRIDES,
     OPT_SETTINGS,
     PROXMOX_DOMAIN,
 )
 from .generator import Item, build_dashboard
+from .registration import async_register_dashboard, async_unregister_dashboard
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -133,25 +137,6 @@ EXPECTED: dict[str, tuple[tuple[str, str], ...]] = {
 }
 
 
-def dashboard_registered(hass: HomeAssistant, filename: str) -> bool | None:
-    """Tell whether a YAML dashboard using this file is declared in lovelace.
-
-    Returns None when it cannot be determined (never raise a false alarm).
-    """
-    data = hass.data.get("lovelace")
-    yaml_dashboards = getattr(data, "yaml_dashboards", None)
-    if yaml_dashboards is None and isinstance(data, dict):
-        yaml_dashboards = data.get("yaml_dashboards")
-    if not isinstance(yaml_dashboards, dict):
-        return None
-    wanted = os.path.normpath(os.path.join("dashboards", filename))
-    return any(
-        os.path.normpath(str(conf.get("filename", ""))) == wanted
-        for conf in yaml_dashboards.values()
-        if isinstance(conf, dict)
-    )
-
-
 def _write_if_changed(path: Path, text: str) -> bool:
     if path.exists() and path.read_text(encoding="utf-8") == text:
         return False
@@ -169,10 +154,15 @@ class DashboardManager:
         self.hass = hass
         self.entry = entry
         self._cancel_timer: Callable[[], None] | None = None
+        self._owns_dashboard = False
 
     @property
     def proxmox_entry_id(self) -> str:
         return self.entry.data[CONF_PROXMOX_ENTRY]
+
+    @property
+    def url_path(self) -> str:
+        return self.entry.data.get(CONF_URL_PATH, DEFAULT_URL_PATH)
 
     @property
     def settings(self) -> dict[str, Any]:
@@ -217,30 +207,51 @@ class DashboardManager:
             result["error"] = "see the Home Assistant log"
             return result
 
-        registered = dashboard_registered(self.hass, filename)
-        result["registered_in_lovelace"] = registered
-        self._update_issues(items, filename, title, registered)
+        status = self._ensure_dashboard(title, filename)
+        result["dashboard"] = status or "not registered (see Repairs)"
+        self._update_issues(items, filename, title, status is not None)
         _LOGGER.info(
-            "Proxmox dashboard %s %s: %s, registered in lovelace: %s",
+            "Proxmox dashboard %s %s: %s, dashboard: %s",
             path, "updated" if result["changed"] else "unchanged",
-            result["counts"] or "no device found", registered,
+            result["counts"] or "no device found", result["dashboard"],
         )
         if result["missing_entities"]:
             _LOGGER.debug("Entities missing or disabled: %s", result["missing_entities"])
         return result
 
     @callback
+    def _ensure_dashboard(self, title: str, filename: str) -> str | None:
+        """Make sure the dashboard is in the sidebar. Idempotent."""
+        if self._owns_dashboard:
+            return "created"
+        status = async_register_dashboard(
+            self.hass, self.url_path, title, DASHBOARD_ICON, filename
+        )
+        if status == "created":
+            self._owns_dashboard = True
+        return status
+
+    @callback
+    def async_unregister(self) -> None:
+        """Take the dashboard out of the sidebar (entry unloaded)."""
+        if self._owns_dashboard:
+            async_unregister_dashboard(self.hass, self.url_path)
+            self._owns_dashboard = False
+
+    @callback
     def _update_issues(
-        self, items: list[Item], filename: str, title: str, registered: bool | None
+        self, items: list[Item], filename: str, title: str, registered: bool
     ) -> None:
         reg_id = f"dashboard_not_registered_{self.entry.entry_id}"
         dev_id = f"no_devices_{self.entry.entry_id}"
-        if registered is False:
+        if not registered:
             ir.async_create_issue(
                 self.hass, DOMAIN, reg_id, is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="dashboard_not_registered",
-                translation_placeholders={"file": filename, "title": title},
+                translation_placeholders={
+                    "file": filename, "title": title, "url_path": self.url_path,
+                },
             )
         else:
             ir.async_delete_issue(self.hass, DOMAIN, reg_id)

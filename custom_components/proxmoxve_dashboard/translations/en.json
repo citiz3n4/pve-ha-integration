@@ -3,19 +3,22 @@
     "step": {
       "user": {
         "title": "Proxmox VE dashboard",
-        "description": "Choose the Proxmox VE integration to build the dashboard for. The file is written to /config/dashboards/. After adding it, register the dashboard once in configuration.yaml: a Repairs notice will show the exact lines to copy.",
+        "description": "Choose the Proxmox VE integration to build the dashboard for. The dashboard file is written to /config/dashboards/ and added to the sidebar automatically.",
         "data": {
           "proxmox_entry": "Proxmox VE integration",
           "title": "Dashboard title",
-          "filename": "File name"
+          "filename": "File name",
+          "url_path": "Dashboard address"
         },
         "data_description": {
-          "filename": "A .yaml file name without folders, e.g. proxmox.yaml"
+          "filename": "A .yaml file name without folders, e.g. proxmox.yaml",
+          "url_path": "Address of the dashboard in the sidebar. It must contain a dash, e.g. proxmox-dashboard"
         }
       }
     },
     "error": {
-      "invalid_filename": "Use a simple file name ending in .yaml, without folders."
+      "invalid_filename": "Use a simple file name ending in .yaml, without folders.",
+      "invalid_url_path": "Use lowercase letters, digits and at least one dash, e.g. proxmox-dashboard."
     },
     "abort": {
       "already_configured": "A dashboard is already set up for this Proxmox VE integration.",
@@ -67,8 +70,8 @@
   },
   "issues": {
     "dashboard_not_registered": {
-      "title": "Proxmox dashboard not registered",
-      "description": "The file `dashboards/{file}` is generated, but Home Assistant does not know this dashboard yet, so it is not in the sidebar. Add this to `configuration.yaml` (the key must contain a dash), then restart Home Assistant:\n\n```yaml\nlovelace:\n  dashboards:\n    proxmox-dashboard:\n      mode: yaml\n      title: {title}\n      icon: mdi:server\n      show_in_sidebar: true\n      filename: dashboards/{file}\n```"
+      "title": "Dashboard could not be added automatically",
+      "description": "The file `dashboards/{file}` is generated, but Home Assistant refused the automatic registration (see the log for details). Add this to `configuration.yaml`, then restart Home Assistant:\n\n```yaml\nlovelace:\n  dashboards:\n    {url_path}:\n      mode: yaml\n      title: {title}\n      icon: mdi:server\n      show_in_sidebar: true\n      filename: dashboards/{file}\n```"
     },
     "no_devices": {
       "title": "No Proxmox VE device found",

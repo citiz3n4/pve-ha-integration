@@ -8,6 +8,7 @@ PROXMOX_DOMAIN = "proxmoxve"
 CONF_PROXMOX_ENTRY = "proxmox_entry"
 CONF_TITLE = "title"
 CONF_FILENAME = "filename"
+CONF_URL_PATH = "url_path"
 
 OPT_SETTINGS = "settings"
 OPT_OVERRIDES = "overrides"
@@ -26,5 +27,9 @@ DEFAULT_SETTINGS = {
 
 DEFAULT_TITLE = "Proxmox"
 DEFAULT_FILENAME = "proxmox.yaml"
+DEFAULT_URL_PATH = "proxmox-dashboard"
+DASHBOARD_ICON = "mdi:server"
+# lovelace requires a dash in the URL path
+URL_PATH_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)+$")
 FILENAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\.ya?ml$")
 DEBOUNCE_SECONDS = 5

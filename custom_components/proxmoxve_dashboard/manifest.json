@@ -1,9 +1,16 @@
 {
   "domain": "proxmoxve_dashboard",
   "name": "Proxmox VE Dashboard",
-  "after_dependencies": ["proxmoxve"],
-  "codeowners": ["@YOUR_GITHUB_USERNAME"],
+  "after_dependencies": [
+    "proxmoxve"
+  ],
+  "codeowners": [
+    "@YOUR_GITHUB_USERNAME"
+  ],
   "config_flow": true,
+  "dependencies": [
+    "lovelace"
+  ],
   "documentation": "https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO",
   "integration_type": "service",
   "iot_class": "calculated",

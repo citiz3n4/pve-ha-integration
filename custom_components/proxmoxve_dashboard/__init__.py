@@ -57,6 +57,7 @@ async def _options_updated(hass: HomeAssistant, entry: DashboardConfigEntry) -> 
 
 async def async_unload_entry(hass: HomeAssistant, entry: DashboardConfigEntry) -> bool:
     """Unload a config entry."""
+    entry.runtime_data.async_unregister()
     return True
 
 

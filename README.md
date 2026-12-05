@@ -67,21 +67,12 @@ creates their devices, and it re-runs at every startup. Manual run: the action
 1. Copy both folders into `<config>/custom_components/`, restart.
 2. **Settings → Devices & services → Add integration → Proxmox VE Dashboard**,
    pick your Proxmox VE entry.
-3. Register the dashboard once in `configuration.yaml` (the key **must contain a
-   dash**), then restart:
-
-   ```yaml
-   lovelace:
-     dashboards:
-       proxmox-dashboard:
-         mode: yaml
-         title: Proxmox
-         icon: mdi:server
-         show_in_sidebar: true
-         filename: dashboards/proxmox.yaml
-   ```
-
-   (If you already have a `lovelace:` section, only add the `dashboards:` entry.)
+3. That's it: the dashboard file is generated a few seconds later and the
+   **Proxmox** entry appears in the sidebar by itself (address
+   `/proxmox-dashboard`, configurable in the setup form; it must contain a dash).
+   Refresh the browser if it does not show up right away.
+   If Home Assistant refuses the automatic registration, a notice in
+   *Settings → Repairs* shows the lines to put in `configuration.yaml` instead.
 4. Rename containers / change icons: **Proxmox VE Dashboard → Configure →
    Edit names and icons** (empty = default: device name with a capital first
    letter, and the icon of the status entity).
@@ -92,13 +83,14 @@ Requires the [Bubble Card](https://github.com/Clooos/Bubble-Card) frontend card
 
 ### Troubleshooting
 
-- **Dashboard missing from the sidebar**: it must be declared in
-  `configuration.yaml` (step 3). A *Repairs* notice shows the exact lines when it
-  is not declared.
+- **Dashboard missing from the sidebar**: check *Settings → Repairs* (fallback
+  `configuration.yaml` lines) and the log for "Could not register the dashboard".
+  The registration uses Home Assistant's lovelace internals, which can change
+  between versions.
 - **Dashboard empty / cards missing**: run the action
   `proxmoxve_dashboard.regenerate` in *Developer tools → Actions* and look at the
   response: `counts` (devices found), `missing_entities` (disabled or absent
-  entities), `registered_in_lovelace`.
+  entities), `dashboard`.
 - **Sensors missing**: many Proxmox VE sensors are disabled by default (see
   `patches/optional/`).
 

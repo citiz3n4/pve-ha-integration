@@ -3,19 +3,22 @@
     "step": {
       "user": {
         "title": "Tableau de bord Proxmox VE",
-        "description": "Choisissez l'intégration Proxmox VE pour laquelle générer le tableau de bord. Le fichier est écrit dans /config/dashboards/. Après l'ajout, déclarez le tableau de bord une fois dans configuration.yaml : une notification dans Réparations affichera les lignes exactes à copier.",
+        "description": "Choisissez l'intégration Proxmox VE pour laquelle générer le tableau de bord. Le fichier est écrit dans /config/dashboards/ et ajouté automatiquement au menu latéral.",
         "data": {
           "proxmox_entry": "Intégration Proxmox VE",
           "title": "Titre du tableau de bord",
-          "filename": "Nom du fichier"
+          "filename": "Nom du fichier",
+          "url_path": "Adresse du tableau de bord"
         },
         "data_description": {
-          "filename": "Un nom de fichier .yaml sans dossier, par ex. proxmox.yaml"
+          "filename": "Un nom de fichier .yaml sans dossier, par ex. proxmox.yaml",
+          "url_path": "Adresse du tableau de bord dans le menu latéral. Elle doit contenir un tiret, par ex. proxmox-dashboard"
         }
       }
     },
     "error": {
-      "invalid_filename": "Utilisez un nom de fichier simple terminé par .yaml, sans dossier."
+      "invalid_filename": "Utilisez un nom de fichier simple terminé par .yaml, sans dossier.",
+      "invalid_url_path": "Utilisez des minuscules, des chiffres et au moins un tiret, par ex. proxmox-dashboard."
     },
     "abort": {
       "already_configured": "Un tableau de bord existe déjà pour cette intégration Proxmox VE.",
@@ -67,8 +70,8 @@
   },
   "issues": {
     "dashboard_not_registered": {
-      "title": "Tableau de bord Proxmox non déclaré",
-      "description": "Le fichier `dashboards/{file}` est généré, mais Home Assistant ne connaît pas encore ce tableau de bord : il n'apparaît donc pas dans le menu latéral. Ajoutez ceci dans `configuration.yaml` (la clé doit contenir un tiret), puis redémarrez Home Assistant :\n\n```yaml\nlovelace:\n  dashboards:\n    proxmox-dashboard:\n      mode: yaml\n      title: {title}\n      icon: mdi:server\n      show_in_sidebar: true\n      filename: dashboards/{file}\n```"
+      "title": "Le tableau de bord n'a pas pu être ajouté automatiquement",
+      "description": "Le fichier `dashboards/{file}` est généré, mais Home Assistant a refusé l'enregistrement automatique (voir le journal). Ajoutez ceci dans `configuration.yaml`, puis redémarrez Home Assistant :\n\n```yaml\nlovelace:\n  dashboards:\n    {url_path}:\n      mode: yaml\n      title: {title}\n      icon: mdi:server\n      show_in_sidebar: true\n      filename: dashboards/{file}\n```"
     },
     "no_devices": {
       "title": "Aucun appareil Proxmox VE trouvé",

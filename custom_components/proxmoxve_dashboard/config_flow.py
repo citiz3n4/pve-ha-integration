@@ -32,11 +32,14 @@ from .const import (
     CONF_FILENAME,
     CONF_PROXMOX_ENTRY,
     CONF_TITLE,
+    CONF_URL_PATH,
     DEFAULT_FILENAME,
+    DEFAULT_URL_PATH,
     DEFAULT_SETTINGS,
     DEFAULT_TITLE,
     DOMAIN,
     FILENAME_RE,
+    URL_PATH_RE,
     OPT_OVERRIDES,
     OPT_SETTINGS,
     PROXMOX_DOMAIN,
@@ -64,6 +67,8 @@ class ProxmoxDashboardConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             if not FILENAME_RE.match(user_input[CONF_FILENAME]):
                 errors[CONF_FILENAME] = "invalid_filename"
+            elif not URL_PATH_RE.match(user_input[CONF_URL_PATH]):
+                errors[CONF_URL_PATH] = "invalid_url_path"
             else:
                 await self.async_set_unique_id(user_input[CONF_PROXMOX_ENTRY])
                 self._abort_if_unique_id_configured()
@@ -83,6 +88,7 @@ class ProxmoxDashboardConfigFlow(ConfigFlow, domain=DOMAIN):
                 ),
                 vol.Required(CONF_TITLE, default=DEFAULT_TITLE): TextSelector(),
                 vol.Required(CONF_FILENAME, default=DEFAULT_FILENAME): TextSelector(),
+                vol.Required(CONF_URL_PATH, default=DEFAULT_URL_PATH): TextSelector(),
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
