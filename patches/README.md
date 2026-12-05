@@ -14,3 +14,13 @@ Keep your changes here as patches; they are re-applied after each sync.
 Patches are applied in alphabetical order (`0001-...`, `0002-...`).
 If upstream changes the same lines, the sync fails and tells you which
 patch to rebase.
+
+## Optional patches
+
+`patches/optional/` is **not** applied by the sync. To use one, move it up:
+`mv patches/optional/enable-all-entities-by-default.patch patches/`
+
+- `enable-all-entities-by-default.patch`: removes every
+  `entity_registry_enabled_default=False`, so new installs get all the sensors.
+  Entities already in your registry stay disabled: enable them once in
+  Settings > Devices & services > Entities > (filter: disabled) > select > Enable.

@@ -1,0 +1,160 @@
+diff --git a/custom_components/proxmoxve/binary_sensor.py b/custom_components/proxmoxve/binary_sensor.py
+index 69f814a..b1d18ef 100644
+--- a/custom_components/proxmoxve/binary_sensor.py
++++ b/custom_components/proxmoxve/binary_sensor.py
+@@ -82,7 +82,6 @@ NODE_SENSORS: tuple[ProxmoxNodeBinarySensorEntityDescription, ...] = (
+         ),
+         device_class=BinarySensorDeviceClass.PROBLEM,
+         entity_category=EntityCategory.DIAGNOSTIC,
+-        entity_registry_enabled_default=False,
+     ),
+ )
+ 
+diff --git a/custom_components/proxmoxve/sensor.py b/custom_components/proxmoxve/sensor.py
+index b1ad1f1..dfcee44 100644
+--- a/custom_components/proxmoxve/sensor.py
++++ b/custom_components/proxmoxve/sensor.py
+@@ -82,7 +82,6 @@ NODE_SENSORS: tuple[ProxmoxNodeSensorEntityDescription, ...] = (
+         value_fn=lambda data: data.node["maxcpu"],
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxNodeSensorEntityDescription(
+         key="node_disk",
+@@ -94,7 +93,6 @@ NODE_SENSORS: tuple[ProxmoxNodeSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxNodeSensorEntityDescription(
+         key="node_max_disk",
+@@ -106,7 +104,6 @@ NODE_SENSORS: tuple[ProxmoxNodeSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxNodeSensorEntityDescription(
+         key="node_memory",
+@@ -118,7 +115,6 @@ NODE_SENSORS: tuple[ProxmoxNodeSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxNodeSensorEntityDescription(
+         key="node_max_memory",
+@@ -172,7 +168,6 @@ NODE_SENSORS: tuple[ProxmoxNodeSensorEntityDescription, ...] = (
+         ),
+         device_class=SensorDeviceClass.TIMESTAMP,
+         entity_category=EntityCategory.DIAGNOSTIC,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxNodeSensorEntityDescription(
+         key="node_backup_duration",
+@@ -187,7 +182,6 @@ NODE_SENSORS: tuple[ProxmoxNodeSensorEntityDescription, ...] = (
+         suggested_unit_of_measurement=UnitOfTime.MINUTES,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+ )
+ 
+@@ -198,7 +192,6 @@ VM_SENSORS: tuple[ProxmoxVMSensorEntityDescription, ...] = (
+         value_fn=lambda data: data["cpus"],
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxVMSensorEntityDescription(
+         key="vm_cpu",
+@@ -219,7 +212,6 @@ VM_SENSORS: tuple[ProxmoxVMSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxVMSensorEntityDescription(
+         key="vm_max_memory",
+@@ -263,7 +255,6 @@ VM_SENSORS: tuple[ProxmoxVMSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxVMSensorEntityDescription(
+         key="vm_max_disk",
+@@ -275,7 +266,6 @@ VM_SENSORS: tuple[ProxmoxVMSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxVMSensorEntityDescription(
+         key="vm_status",
+@@ -294,7 +284,6 @@ VM_SENSORS: tuple[ProxmoxVMSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.TOTAL_INCREASING,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxVMSensorEntityDescription(
+         key="vm_netout",
+@@ -306,7 +295,6 @@ VM_SENSORS: tuple[ProxmoxVMSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.TOTAL_INCREASING,
+-        entity_registry_enabled_default=False,
+     ),
+ )
+ 
+@@ -317,7 +305,6 @@ CONTAINER_SENSORS: tuple[ProxmoxContainerSensorEntityDescription, ...] = (
+         value_fn=lambda data: data["cpus"],
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxContainerSensorEntityDescription(
+         key="container_cpu",
+@@ -338,7 +325,6 @@ CONTAINER_SENSORS: tuple[ProxmoxContainerSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxContainerSensorEntityDescription(
+         key="container_max_memory",
+@@ -382,7 +368,6 @@ CONTAINER_SENSORS: tuple[ProxmoxContainerSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxContainerSensorEntityDescription(
+         key="container_max_disk",
+@@ -394,7 +379,6 @@ CONTAINER_SENSORS: tuple[ProxmoxContainerSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.MEASUREMENT,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxContainerSensorEntityDescription(
+         key="container_status",
+@@ -413,7 +397,6 @@ CONTAINER_SENSORS: tuple[ProxmoxContainerSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.TOTAL_INCREASING,
+-        entity_registry_enabled_default=False,
+     ),
+     ProxmoxContainerSensorEntityDescription(
+         key="container_netout",
+@@ -425,7 +408,6 @@ CONTAINER_SENSORS: tuple[ProxmoxContainerSensorEntityDescription, ...] = (
+         suggested_display_precision=1,
+         entity_category=EntityCategory.DIAGNOSTIC,
+         state_class=SensorStateClass.TOTAL_INCREASING,
+-        entity_registry_enabled_default=False,
+     ),
+ )
+ 

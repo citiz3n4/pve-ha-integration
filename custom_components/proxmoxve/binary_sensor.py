@@ -2,14 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import override
-
-from aioproxmox.model.pve import (
-    ContainerResource,
-    NodeStorageResource,
-    OperationalStatus,
-    QemuResource,
-)
+from typing import Any, override
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -20,7 +13,15 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import STATUS_OK, ProxmoxPermission
+from .const import (
+    NODE_ONLINE,
+    STATUS_OK,
+    STORAGE_ACTIVE,
+    STORAGE_ENABLED,
+    STORAGE_SHARED,
+    VM_CONTAINER_RUNNING,
+    ProxmoxPermission,
+)
 from .coordinator import ProxmoxConfigEntry, ProxmoxNodeData
 from .entity import (
     ProxmoxContainerEntity,
@@ -28,6 +29,7 @@ from .entity import (
     ProxmoxStorageEntity,
     ProxmoxVMEntity,
 )
+from .helpers import is_granted
 
 PARALLEL_UPDATES = 0
 
@@ -36,14 +38,14 @@ PARALLEL_UPDATES = 0
 class ProxmoxContainerBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Class to hold Proxmox container binary sensor description."""
 
-    state_fn: Callable[[ContainerResource], bool | None]
+    state_fn: Callable[[dict[str, Any]], bool | None]
 
 
 @dataclass(frozen=True, kw_only=True)
 class ProxmoxVMBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Class to hold Proxmox endpoint binary sensor description."""
 
-    state_fn: Callable[[QemuResource], bool | None]
+    state_fn: Callable[[dict[str, Any]], bool | None]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -59,14 +61,14 @@ class ProxmoxNodeBinarySensorEntityDescription(BinarySensorEntityDescription):
 class ProxmoxStorageBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Class to hold Proxmox storage binary sensor description."""
 
-    state_fn: Callable[[NodeStorageResource], bool | None]
+    state_fn: Callable[[dict[str, Any]], bool | None]
 
 
 NODE_SENSORS: tuple[ProxmoxNodeBinarySensorEntityDescription, ...] = (
     ProxmoxNodeBinarySensorEntityDescription(
         key="status",
         translation_key="status",
-        state_fn=lambda data: data.node.status == OperationalStatus.ONLINE,
+        state_fn=lambda data: data.node["status"] == NODE_ONLINE,
         device_class=BinarySensorDeviceClass.RUNNING,
         entity_category=EntityCategory.DIAGNOSTIC,
         permission=ProxmoxPermission.VMAUDIT,  # PVEVMUsers are allowed this node, through "/vms"
@@ -76,7 +78,7 @@ NODE_SENSORS: tuple[ProxmoxNodeBinarySensorEntityDescription, ...] = (
         key="node_backup_status",
         translation_key="node_backup_status",
         state_fn=lambda data: bool(
-            data.backups and data.backups[0].status != STATUS_OK
+            data.backups and data.backups[0]["status"] != STATUS_OK
         ),
         device_class=BinarySensorDeviceClass.PROBLEM,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -88,7 +90,7 @@ CONTAINER_SENSORS: tuple[ProxmoxContainerBinarySensorEntityDescription, ...] = (
     ProxmoxContainerBinarySensorEntityDescription(
         key="status",
         translation_key="status",
-        state_fn=lambda data: data.status == OperationalStatus.RUNNING,
+        state_fn=lambda data: data["status"] == VM_CONTAINER_RUNNING,
         device_class=BinarySensorDeviceClass.RUNNING,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
@@ -98,7 +100,7 @@ VM_SENSORS: tuple[ProxmoxVMBinarySensorEntityDescription, ...] = (
     ProxmoxVMBinarySensorEntityDescription(
         key="status",
         translation_key="status",
-        state_fn=lambda data: data.status == OperationalStatus.RUNNING,
+        state_fn=lambda data: data["status"] == VM_CONTAINER_RUNNING,
         device_class=BinarySensorDeviceClass.RUNNING,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
@@ -108,19 +110,19 @@ STORAGE_SENSORS: tuple[ProxmoxStorageBinarySensorEntityDescription, ...] = (
     ProxmoxStorageBinarySensorEntityDescription(
         key="storage_active",
         translation_key="storage_active",
-        state_fn=lambda data: data.active,
+        state_fn=lambda data: data["active"] == STORAGE_ACTIVE,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     ProxmoxStorageBinarySensorEntityDescription(
         key="storage_enabled",
         translation_key="storage_enabled",
-        state_fn=lambda data: data.enabled,
+        state_fn=lambda data: data["enabled"] == STORAGE_ENABLED,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     ProxmoxStorageBinarySensorEntityDescription(
         key="storage_shared",
         translation_key="storage_shared",
-        state_fn=lambda data: data.shared,
+        state_fn=lambda data: data["shared"] == STORAGE_SHARED,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
@@ -141,14 +143,16 @@ async def async_setup_entry(
             ProxmoxNodeBinarySensor(coordinator, entity_description, node)
             for node in nodes
             for entity_description in NODE_SENSORS
-            if coordinator.permissions.has_permission(
-                f"/{entity_description.permission_target}/{node.node.node}",
-                entity_description.permission,
+            if is_granted(
+                coordinator.permissions,
+                p_type=entity_description.permission_target,
+                p_id=node.node["node"],
+                permission=entity_description.permission,
             )
         )
 
     def _async_add_new_vms(
-        vms: list[tuple[ProxmoxNodeData, QemuResource]],
+        vms: list[tuple[ProxmoxNodeData, dict[str, Any]]],
     ) -> None:
         """Add new VM binary sensors."""
         async_add_entities(
@@ -158,7 +162,7 @@ async def async_setup_entry(
         )
 
     def _async_add_new_containers(
-        containers: list[tuple[ProxmoxNodeData, ContainerResource]],
+        containers: list[tuple[ProxmoxNodeData, dict[str, Any]]],
     ) -> None:
         """Add new container binary sensors."""
         async_add_entities(
@@ -170,7 +174,7 @@ async def async_setup_entry(
         )
 
     def _async_add_new_storages(
-        storages: list[tuple[ProxmoxNodeData, NodeStorageResource]],
+        storages: list[tuple[ProxmoxNodeData, dict[str, Any]]],
     ) -> None:
         """Add new storage binary sensors."""
         async_add_entities(
@@ -190,7 +194,7 @@ async def async_setup_entry(
         [
             node_data
             for node_data in coordinator.data.values()
-            if node_data.node.node in coordinator.known_nodes
+            if node_data.node["node"] in coordinator.known_nodes
         ]
     )
     _async_add_new_vms(
@@ -198,7 +202,7 @@ async def async_setup_entry(
             (node_data, vm_data)
             for node_data in coordinator.data.values()
             for vmid, vm_data in node_data.vms.items()
-            if (node_data.node.node, vmid) in coordinator.known_vms
+            if (node_data.node["node"], vmid) in coordinator.known_vms
         ]
     )
     _async_add_new_containers(
@@ -206,7 +210,7 @@ async def async_setup_entry(
             (node_data, container_data)
             for node_data in coordinator.data.values()
             for vmid, container_data in node_data.containers.items()
-            if (node_data.node.node, vmid) in coordinator.known_containers
+            if (node_data.node["node"], vmid) in coordinator.known_containers
         ]
     )
     _async_add_new_storages(
@@ -214,7 +218,7 @@ async def async_setup_entry(
             (node_data, storage_data)
             for node_data in coordinator.data.values()
             for storage_id, storage_data in node_data.storages.items()
-            if (node_data.node.node, storage_id) in coordinator.known_storages
+            if (node_data.node["node"], storage_id) in coordinator.known_storages
         ]
     )
 

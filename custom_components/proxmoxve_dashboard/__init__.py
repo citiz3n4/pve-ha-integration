@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
@@ -23,11 +23,18 @@ type DashboardConfigEntry = ConfigEntry[DashboardManager]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the regenerate service."""
 
-    async def _regenerate(call: ServiceCall) -> None:
-        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
-            await entry.runtime_data.async_generate()
+    async def _regenerate(call: ServiceCall) -> dict:
+        """Rebuild now and return what was found (handy to debug)."""
+        return {
+            "dashboards": [
+                await entry.runtime_data.async_generate()
+                for entry in hass.config_entries.async_loaded_entries(DOMAIN)
+            ]
+        }
 
-    hass.services.async_register(DOMAIN, "regenerate", _regenerate)
+    hass.services.async_register(
+        DOMAIN, "regenerate", _regenerate, supports_response=SupportsResponse.OPTIONAL
+    )
     return True
 
 
@@ -39,7 +46,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DashboardConfigEntry) ->
     entry.async_on_unload(manager.async_start())
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     # Generate once Home Assistant (and the Proxmox integration) is up.
-    entry.async_on_unload(async_at_started(hass, manager.async_schedule))
+    if cancel_start := async_at_started(hass, manager.async_schedule):
+        entry.async_on_unload(cancel_start)
     return True
 
 
@@ -50,3 +58,8 @@ async def _options_updated(hass: HomeAssistant, entry: DashboardConfigEntry) -> 
 async def async_unload_entry(hass: HomeAssistant, entry: DashboardConfigEntry) -> bool:
     """Unload a config entry."""
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: DashboardConfigEntry) -> None:
+    """Remove the repair issues of a deleted entry."""
+    DashboardManager(hass, entry).async_remove_issues()

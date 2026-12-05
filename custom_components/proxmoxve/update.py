@@ -24,8 +24,8 @@ PARALLEL_UPDATES = 1
 class ProxmoxNodeUpdateEntityDescription(UpdateEntityDescription):
     """Describes Proxmox node update entity."""
 
-    installed_version: Callable[[ProxmoxNodeData], str | None]
-    update_info: Callable[[ProxmoxNodeData], ProxmoxUpdateInfo | None]
+    installed_version: Callable[[ProxmoxNodeData], str]
+    update_info: Callable[[ProxmoxNodeData], ProxmoxUpdateInfo | bool]
 
 
 NODE_UPDATES: tuple[ProxmoxNodeUpdateEntityDescription, ...] = (
@@ -33,12 +33,10 @@ NODE_UPDATES: tuple[ProxmoxNodeUpdateEntityDescription, ...] = (
         key="node_update",
         translation_key="node_update",
         entity_category=EntityCategory.CONFIG,
-        installed_version=lambda data: data.version.version if data.version else None,
-        # An offline node reports no version
-        update_info=lambda data: (
-            update_version(data.version.version, data.update or [])
-            if data.version
-            else None
+        installed_version=lambda node_data: node_data.version.get("version", "unknown"),
+        update_info=lambda node_data: update_version(
+            node_data.version.get("version", "unknown"),
+            node_data.update if isinstance(node_data.update, list) else [],
         ),
     ),
 )
@@ -58,16 +56,16 @@ async def async_setup_entry(
             ProxmoxNodeUpdateEntity(coordinator, entity_description, node)
             for node in nodes
             for entity_description in NODE_UPDATES
-            # Only create entities for nodes where update information is available
-            if node.update is not None
+            if node.update
+            is not False  # Only create entities for nodes where update information is available
         )
 
     coordinator.new_nodes_callbacks.append(_async_add_new_nodes)
     _async_add_new_nodes(
         [
-            data
-            for data in coordinator.data.values()
-            if data.node.node in coordinator.known_nodes
+            node_data
+            for node_data in coordinator.data.values()
+            if node_data.node["node"] in coordinator.known_nodes
         ]
     )
 
@@ -123,6 +121,7 @@ class ProxmoxNodeUpdateEntity(ProxmoxNodeEntity, UpdateEntity):
 
     def _update_info(self) -> ProxmoxUpdateInfo | None:
         """Return update info or None if unavailable."""
-        return self.entity_description.update_info(
+        info = self.entity_description.update_info(
             self.coordinator.data[self.device_name]
         )
+        return info if isinstance(info, ProxmoxUpdateInfo) else None

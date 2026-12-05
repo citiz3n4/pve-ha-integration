@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Tableau de bord Proxmox VE",
-        "description": "Choisissez l'intégration Proxmox VE pour laquelle générer le tableau de bord. Le fichier est écrit dans /config/dashboards/.",
+        "description": "Choisissez l'intégration Proxmox VE pour laquelle générer le tableau de bord. Le fichier est écrit dans /config/dashboards/. Après l'ajout, déclarez le tableau de bord une fois dans configuration.yaml : une notification dans Réparations affichera les lignes exactes à copier.",
         "data": {
           "proxmox_entry": "Intégration Proxmox VE",
           "title": "Titre du tableau de bord",
@@ -33,12 +33,17 @@
       },
       "items": {
         "title": "Choisir un élément",
-        "data": { "item": "Élément" }
+        "data": {
+          "item": "Élément"
+        }
       },
       "edit": {
         "title": "Nom et icône",
         "description": "Nom par défaut : {default_name}. Icône par défaut : {default_icon}. Laissez un champ vide pour utiliser la valeur par défaut.",
-        "data": { "name": "Nom", "icon": "Icône" }
+        "data": {
+          "name": "Nom",
+          "icon": "Icône"
+        }
       },
       "settings": {
         "title": "Réglages du tableau de bord",
@@ -58,6 +63,16 @@
     "regenerate": {
       "name": "Régénérer le tableau de bord",
       "description": "Reconstruit tout de suite le fichier du tableau de bord Proxmox VE."
+    }
+  },
+  "issues": {
+    "dashboard_not_registered": {
+      "title": "Tableau de bord Proxmox non déclaré",
+      "description": "Le fichier `dashboards/{file}` est généré, mais Home Assistant ne connaît pas encore ce tableau de bord : il n'apparaît donc pas dans le menu latéral. Ajoutez ceci dans `configuration.yaml` (la clé doit contenir un tiret), puis redémarrez Home Assistant :\n\n```yaml\nlovelace:\n  dashboards:\n    proxmox-dashboard:\n      mode: yaml\n      title: {title}\n      icon: mdi:server\n      show_in_sidebar: true\n      filename: dashboards/{file}\n```"
+    },
+    "no_devices": {
+      "title": "Aucun appareil Proxmox VE trouvé",
+      "description": "Le tableau de bord est vide car l'intégration Proxmox VE n'a encore aucun appareil nœud, conteneur ou stockage. Vérifiez que l'intégration Proxmox VE est chargée et possède des entités, puis lancez l'action `proxmoxve_dashboard.regenerate`."
     }
   }
 }

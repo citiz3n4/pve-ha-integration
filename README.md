@@ -90,6 +90,18 @@ Requires the [Bubble Card](https://github.com/Clooos/Bubble-Card) frontend card
 (HACS). The cards are all written in
 `custom_components/proxmoxve_dashboard/generator.py`; edit it to change the look.
 
+### Troubleshooting
+
+- **Dashboard missing from the sidebar**: it must be declared in
+  `configuration.yaml` (step 3). A *Repairs* notice shows the exact lines when it
+  is not declared.
+- **Dashboard empty / cards missing**: run the action
+  `proxmoxve_dashboard.regenerate` in *Developer tools → Actions* and look at the
+  response: `counts` (devices found), `missing_entities` (disabled or absent
+  entities), `registered_in_lovelace`.
+- **Sensors missing**: many Proxmox VE sensors are disabled by default (see
+  `patches/optional/`).
+
 ## Staying compatible
 
 The latest core tag may need a newer Home Assistant than the one you run.

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -11,11 +13,16 @@ import yaml
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from homeassistant.helpers.event import async_call_later
 
 from .const import (
     CONF_FILENAME,
+    DOMAIN,
     CONF_PROXMOX_ENTRY,
     CONF_TITLE,
     DEBOUNCE_SECONDS,
@@ -114,6 +121,37 @@ def collect_items(hass: HomeAssistant, proxmox_entry_id: str) -> list[Item]:
     return items
 
 
+# Entities the dashboard cannot do without; reported when missing or disabled.
+EXPECTED: dict[str, tuple[tuple[str, str], ...]] = {
+    "node": (("binary_sensor", "status"), ("sensor", "node_cpu"),
+             ("sensor", "node_memory_percentage")),
+    "container": (("binary_sensor", "status"), ("sensor", "container_cpu"),
+                  ("sensor", "container_memory_percentage")),
+    "vm": (("binary_sensor", "status"), ("sensor", "vm_cpu"),
+           ("sensor", "vm_memory_percentage")),
+    "storage": (("sensor", "storage_used_percentage"),),
+}
+
+
+def dashboard_registered(hass: HomeAssistant, filename: str) -> bool | None:
+    """Tell whether a YAML dashboard using this file is declared in lovelace.
+
+    Returns None when it cannot be determined (never raise a false alarm).
+    """
+    data = hass.data.get("lovelace")
+    yaml_dashboards = getattr(data, "yaml_dashboards", None)
+    if yaml_dashboards is None and isinstance(data, dict):
+        yaml_dashboards = data.get("yaml_dashboards")
+    if not isinstance(yaml_dashboards, dict):
+        return None
+    wanted = os.path.normpath(os.path.join("dashboards", filename))
+    return any(
+        os.path.normpath(str(conf.get("filename", ""))) == wanted
+        for conf in yaml_dashboards.values()
+        if isinstance(conf, dict)
+    )
+
+
 def _write_if_changed(path: Path, text: str) -> bool:
     if path.exists() and path.read_text(encoding="utf-8") == text:
         return False
@@ -144,10 +182,11 @@ class DashboardManager:
     def overrides(self) -> dict[str, dict[str, str]]:
         return self.entry.options.get(OPT_OVERRIDES, {})
 
-    async def async_generate(self) -> bool:
-        """Build the dashboard and write it. Return True if the file changed."""
+    async def async_generate(self) -> dict[str, Any]:
+        """Build the dashboard and write it. Return a summary of what happened."""
         items = collect_items(self.hass, self.proxmox_entry_id)
-        path = Path(self.hass.config.path("dashboards", self.entry.data[CONF_FILENAME]))
+        filename = self.entry.data[CONF_FILENAME]
+        path = Path(self.hass.config.path("dashboards", filename))
         title = self.entry.data[CONF_TITLE]
         language = self.hass.config.language
         settings, overrides = self.settings, self.overrides
@@ -159,16 +198,66 @@ class DashboardManager:
             )
             return _write_if_changed(path, text)
 
+        result: dict[str, Any] = {
+            "file": str(path),
+            "counts": dict(Counter(i.kind for i in items)),
+            "missing_entities": {
+                f"{i.kind}:{i.default_name}": [
+                    key for dom, key in EXPECTED[i.kind] if (dom, key) not in i.entities
+                ]
+                for i in items
+                if any(e not in i.entities for e in EXPECTED[i.kind])
+            },
+        }
         try:
-            changed = await self.hass.async_add_executor_job(_build_and_write)
-        except OSError:
-            _LOGGER.exception("Could not write the dashboard file %s", path)
-            return False
-        _LOGGER.debug(
-            "Dashboard %s %s (%d devices)",
-            path, "updated" if changed else "unchanged", len(items),
+            result["changed"] = await self.hass.async_add_executor_job(_build_and_write)
+        except Exception:  # noqa: BLE001 - report instead of dying silently
+            _LOGGER.exception("Could not build/write the dashboard file %s", path)
+            result["changed"] = False
+            result["error"] = "see the Home Assistant log"
+            return result
+
+        registered = dashboard_registered(self.hass, filename)
+        result["registered_in_lovelace"] = registered
+        self._update_issues(items, filename, title, registered)
+        _LOGGER.info(
+            "Proxmox dashboard %s %s: %s, registered in lovelace: %s",
+            path, "updated" if result["changed"] else "unchanged",
+            result["counts"] or "no device found", registered,
         )
-        return changed
+        if result["missing_entities"]:
+            _LOGGER.debug("Entities missing or disabled: %s", result["missing_entities"])
+        return result
+
+    @callback
+    def _update_issues(
+        self, items: list[Item], filename: str, title: str, registered: bool | None
+    ) -> None:
+        reg_id = f"dashboard_not_registered_{self.entry.entry_id}"
+        dev_id = f"no_devices_{self.entry.entry_id}"
+        if registered is False:
+            ir.async_create_issue(
+                self.hass, DOMAIN, reg_id, is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="dashboard_not_registered",
+                translation_placeholders={"file": filename, "title": title},
+            )
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, reg_id)
+        if not items:
+            ir.async_create_issue(
+                self.hass, DOMAIN, dev_id, is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="no_devices",
+            )
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, dev_id)
+
+    @callback
+    def async_remove_issues(self) -> None:
+        """Remove this entry's repair issues."""
+        for prefix in ("dashboard_not_registered_", "no_devices_"):
+            ir.async_delete_issue(self.hass, DOMAIN, f"{prefix}{self.entry.entry_id}")
 
     @callback
     def async_schedule(self, *_: Any) -> None:

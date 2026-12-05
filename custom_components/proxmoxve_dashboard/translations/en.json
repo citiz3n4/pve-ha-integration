@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Proxmox VE dashboard",
-        "description": "Choose the Proxmox VE integration to build the dashboard for. The file is written to /config/dashboards/.",
+        "description": "Choose the Proxmox VE integration to build the dashboard for. The file is written to /config/dashboards/. After adding it, register the dashboard once in configuration.yaml: a Repairs notice will show the exact lines to copy.",
         "data": {
           "proxmox_entry": "Proxmox VE integration",
           "title": "Dashboard title",
@@ -33,12 +33,17 @@
       },
       "items": {
         "title": "Choose an item",
-        "data": { "item": "Item" }
+        "data": {
+          "item": "Item"
+        }
       },
       "edit": {
         "title": "Name and icon",
         "description": "Default name: {default_name}. Default icon: {default_icon}. Leave a field empty to use the default.",
-        "data": { "name": "Name", "icon": "Icon" }
+        "data": {
+          "name": "Name",
+          "icon": "Icon"
+        }
       },
       "settings": {
         "title": "Dashboard settings",
@@ -58,6 +63,16 @@
     "regenerate": {
       "name": "Regenerate dashboard",
       "description": "Rebuild the Proxmox VE dashboard file now."
+    }
+  },
+  "issues": {
+    "dashboard_not_registered": {
+      "title": "Proxmox dashboard not registered",
+      "description": "The file `dashboards/{file}` is generated, but Home Assistant does not know this dashboard yet, so it is not in the sidebar. Add this to `configuration.yaml` (the key must contain a dash), then restart Home Assistant:\n\n```yaml\nlovelace:\n  dashboards:\n    proxmox-dashboard:\n      mode: yaml\n      title: {title}\n      icon: mdi:server\n      show_in_sidebar: true\n      filename: dashboards/{file}\n```"
+    },
+    "no_devices": {
+      "title": "No Proxmox VE device found",
+      "description": "The dashboard is empty because the Proxmox VE integration has no node, container or storage device yet. Check that the Proxmox VE integration is loaded and has entities, then run the action `proxmoxve_dashboard.regenerate`."
     }
   }
 }
