@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.start import async_at_started
@@ -14,6 +15,8 @@ from .const import DOMAIN
 from .manager import DashboardManager
 
 _LOGGER = logging.getLogger(__name__)
+
+PLATFORMS = [Platform.BUTTON]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -46,6 +49,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DashboardConfigEntry) ->
     entry.async_on_unload(manager.async_start())
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     # Generate once Home Assistant (and the Proxmox integration) is up.
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if cancel_start := async_at_started(hass, manager.async_schedule):
         entry.async_on_unload(cancel_start)
     return True
@@ -58,7 +62,7 @@ async def _options_updated(hass: HomeAssistant, entry: DashboardConfigEntry) -> 
 async def async_unload_entry(hass: HomeAssistant, entry: DashboardConfigEntry) -> bool:
     """Unload a config entry."""
     entry.runtime_data.async_unregister()
-    return True
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: DashboardConfigEntry) -> None:

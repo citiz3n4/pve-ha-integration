@@ -155,6 +155,7 @@ class DashboardManager:
         self.entry = entry
         self._cancel_timer: Callable[[], None] | None = None
         self._owns_dashboard = False
+        self.last_result: dict[str, Any] | None = None
 
     @property
     def proxmox_entry_id(self) -> str:
@@ -205,6 +206,7 @@ class DashboardManager:
             _LOGGER.exception("Could not build/write the dashboard file %s", path)
             result["changed"] = False
             result["error"] = "see the Home Assistant log"
+            self.last_result = result
             return result
 
         status = self._ensure_dashboard(title, filename)
@@ -217,6 +219,7 @@ class DashboardManager:
         )
         if result["missing_entities"]:
             _LOGGER.debug("Entities missing or disabled: %s", result["missing_entities"])
+        self.last_result = result
         return result
 
     @callback

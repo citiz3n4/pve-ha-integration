@@ -87,10 +87,16 @@ Requires the [Bubble Card](https://github.com/Clooos/Bubble-Card) frontend card
   `configuration.yaml` lines) and the log for "Could not register the dashboard".
   The registration uses Home Assistant's lovelace internals, which can change
   between versions.
-- **Dashboard empty / cards missing**: run the action
-  `proxmoxve_dashboard.regenerate` in *Developer tools → Actions* and look at the
-  response: `counts` (devices found), `missing_entities` (disabled or absent
-  entities), `dashboard`.
+- **Dashboard empty / cards missing**: press the **Regenerate dashboard** button
+  (device *Proxmox dashboard*), then use *Download diagnostics* on the integration
+  entry: `last_result` shows the devices found (`counts`), the disabled or absent
+  entities (`missing_entities`) and the `dashboard` status; `devices` lists every
+  entity used. The action `proxmoxve_dashboard.regenerate` does the same
+  (Developer tools → Actions → search "Regenerate").
+- **No button / no action / no device**: the integration did not load. Check
+  *Settings → Devices & services → Proxmox VE Dashboard* for a "failed to set up"
+  state, restart Home Assistant after copying new files, and search the log for
+  `proxmoxve_dashboard`.
 - **Sensors missing**: many Proxmox VE sensors are disabled by default (see
   `patches/optional/`).
 
