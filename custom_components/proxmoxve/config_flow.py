@@ -16,7 +16,7 @@ from aioproxmox.exceptions import (
 from aioproxmox.model.pve import OperationalStatus
 import probatio
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
 from homeassistant.const import (
     CONF_HOST,
     CONF_PASSWORD,
@@ -56,7 +56,6 @@ from .const import (
     DEFAULT_VERIFY_SSL,
     DOMAIN,
 )
-from .coordinator import ProxmoxConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 BASE_SCHEMA = probatio.Schema(
@@ -186,7 +185,7 @@ class ProxmoxveConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 3
     _data: dict[str, Any] = {}
-    _entry: ProxmoxConfigEntry
+    _entry: ConfigEntry
 
     @override
     async def async_step_user(
