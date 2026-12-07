@@ -5,21 +5,21 @@
     "computers_network.nas_servers"
   ],
   "codeowners": [
-    "@YOUR_GITHUB_USERNAME"
+    "@citiz3n4"
   ],
   "config_flow": true,
   "connectivity": [
     "network"
   ],
-  "documentation": "https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO",
+  "documentation": "https://github.com/citiz3n4/pve-ha-integration",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO/issues",
+  "issue_tracker": "https://github.com/citiz3n4/pve-ha-integration/issues",
   "loggers": [
-    "proxmoxer"
+    "aioproxmox"
   ],
   "requirements": [
-    "proxmoxer>=2.3.0"
+    "aioproxmox>=0.2.1"
   ],
-  "version": "1.0.0"
+  "version": "2026.12.1"
 }
