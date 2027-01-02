@@ -6,7 +6,7 @@
     "error": {
       "api_error_no_details": "An error occurred while communicating with the Proxmox VE instance.",
       "cannot_connect": "Cannot connect to Proxmox VE server",
-      "connect_timeout": "Timeout establishing connection",
+      "connect_timeout": "Timeout while establishing a connection",
       "invalid_auth": "Invalid authentication",
       "no_nodes_found": "No active nodes were found on the Proxmox VE server.",
       "no_vmlxc_found": "No LXC or VM were found on the Proxmox VE server.",
